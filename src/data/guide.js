@@ -193,6 +193,19 @@ export const TRAINING = [
     sources: 'Hübscher 2010; Sato & Mokha 2009; Behm 2005',
   },
   {
+    kicker: 'Mobility', title: 'Short and targeted, right before the work',
+    do: [
+      'Tuesday, after the run: shoulder prep (band pull-aparts, wall slides, open books) before bench and pull-ups.',
+      'Wednesday: ankle rocks, 90/90 hips and glute bridges in the warm-up; the jumps finish it.',
+      'Thursday: shoulder and upper-back prep (wall slides, band pull-aparts, foam-roller extension) before the overhead press.',
+      'Friday: leg swings and lunges with reach in the HYROX warm-up.',
+      'Sunday: a 3-minute run warm-up (leg swings, ankle rocks, walking lunges with reach), then a hip-hinge drill before the deadlift.',
+      'Optional 5-minute cool-down on Wednesday and Sunday: couch stretch, calf wall stretch (straight and bent knee), 90/90 hip switches. Holds of 30 s.',
+    ],
+    why: 'Lifting through a full range (deep squats, split squats, deadlifts, deep calf raises) improves joint range as much as stretching does. Static stretching on its own does not prevent injuries, and holds of 60 s or more right before training cost about 4.6% of performance. Short dynamic prep done minutes before the work improves it slightly, so that is what the plan uses.',
+    sources: 'Afonso 2021; Behm 2016',
+  },
+  {
     kicker: 'Race build-up', title: 'Simulations, Santiago and the taper',
     do: [
       'Half simulations from week 5, a full simulation in week 11.',

@@ -137,7 +137,7 @@ const BBJ = {
   6: { items: [jump('5 × 20 m BBJ', '100 m', '90 s rest. ~10 reps per 20 m, consistent jump length.')] },
   7: { items: [jump('4 × 20 m BBJ', '80 m', '90 s rest.'), it('Burpee capacity', '3 rds', '60 s burpees (no jump) + 60 s rest + 3 min hard row.', { mode: 'station' })] },
   8: { items: [jump('EMOM 8: 4 BBJ', '32 jumps', 'Deload. Smooth.')], timer: T.emom(8, '4 burpee broad jumps') },
-  9: { items: [jump('3 × 40 m BBJ', '120 m', 'Each after 3 min hard bike. 2 min rest. Re-test 20 m reps first.', { bench: 'bbj20' })] },
+  9: { items: [jump('3 × 40 m BBJ', '120 m', 'Each after 2 min hard bike. 2 min rest. Re-test 20 m reps first.', { bench: 'bbj20' })] },
   10: { items: [jump('80 m BBJ for time (fresh)', '80 m', 'Target under 5:45. Only on a green day. Log it.', { bench: 'bbj80' })] },
   11: { items: [jump('2 × 40 m BBJ', '80 m', 'Race rhythm only: two days after the full simulation.')] },
   12: { items: [jump('2 × 40 m BBJ', '80 m', 'Lighter week: race rhythm, 2 min rest.')] },
@@ -214,11 +214,38 @@ const dur = (base, opt = 0) => (r5(base + opt) > r5(base) ? `${r5(base)}–${r5(
 
 /* Minutes of each week's wall-ball and BBJ blocks, for the duration estimates. */
 const WB_MIN = { 1: 8, 2: 12, 3: 14, 4: 6, 5: 10, 6: 12, 7: 12, 8: 12, 9: 10, 10: 14, 11: 8, 12: 10, 13: 8 };
-const BBJ_MIN = { 1: 12, 2: 12, 3: 16, 4: 5, 5: 12, 6: 12, 7: 23, 8: 10, 9: 26, 10: 10, 11: 8, 12: 8, 13: 10 };
+const BBJ_MIN = { 1: 12, 2: 12, 3: 16, 4: 5, 5: 12, 6: 12, 7: 23, 8: 10, 9: 23, 10: 10, 11: 8, 12: 8, 13: 10 };
 const ROW_MIN = { 1: 32, 2: 40, 3: 40, 4: 30, 5: 51, 6: 51, 7: 47, 8: 32, 9: 47, 10: 46, 11: 41, 12: 32, 13: 47 };
 const timerMin = t => (t.steps ? t.steps.reduce((a, s) => a + s.secs, 0) / 60 - 10
   : t.sets ? (t.sets * t.reps * (t.work + t.rest) + (t.sets - 1) * t.setRest) / 60
   : (t.reps * t.work + (t.reps - 1) * t.rest) / 60);
+
+/* ── Mobility ──
+   Full-range lifting already builds range of motion as well as stretching does
+   (Afonso 2021), and static stretching has no clear effect on injuries (Behm 2016).
+   So mobility here is short and targeted: dynamic prep right before the work that
+   needs it (dynamic stretching improves performance done within minutes of it),
+   and an optional cool-down with holds under 60 s (longer holds before training
+   cost about 4.6% performance; Behm 2016). */
+const SHOULDER_PREP = (title, overhead = false) => ({ title, items: [
+  it('Band pull-aparts', '2×15', 'Arms straight, squeeze the shoulder blades together. Wakes up the upper back.', { mode: 'mobility' }),
+  it('Wall slides', '2×8', overhead ? 'Back, head and forearms on the wall, slide up to overhead without arching. The range the overhead press and wall balls need.' : 'Back, head and forearms on the wall, slide up without arching. Shoulder blades move freely before you bench.', { mode: 'mobility' }),
+  it(overhead ? 'Thoracic extension on a foam roller' : 'Open books (thoracic rotation)', overhead ? '5 breaths × 3 spots' : '5/side', overhead ? 'Roller across the upper back, hands behind the head, extend over it. Upper back that bends backwards = no low-back arch overhead.' : 'Side-lying, knees bent, rotate the top arm open and breathe out. Upper-back rotation for rows and landmines.', { mode: 'mobility' }),
+] });
+const RUN_PREP = { title: 'Run warm-up · 3 min', items: [
+  it('Leg swings, front-back and side', '10/leg each', 'Hand on a wall, relaxed swings that grow bigger. Hips ready to stride.', { mode: 'mobility' }),
+  it('Ankle rocks (knee to wall)', '10/leg', 'Knee drives over the toes, heel down. Ankle range for landing and the run.', { mode: 'mobility' }),
+  it('Walking lunge with reach', '5/leg', 'Long step, arm reaches overhead to the side of the front leg. Hip flexors open before the run.', { mode: 'mobility' }),
+] };
+const HINGE_PREP = { title: 'Hinge prep · 2 min', items: [
+  it('Hip hinge with a dowel', '1×8', 'Dowel on the back touching head, upper back and tailbone. Push the hips back, keep all three contacts. Then the warm-up sets.', { mode: 'mobility' }),
+  it('Glute bridge', '1×10', '2 s squeeze at the top.', { mode: 'mobility' }),
+] };
+const COOL_DOWN = { title: 'Cool-down mobility · 5 min', optional: true, items: [
+  it('Couch stretch (hip flexors)', '2×30 s/side', 'Back knee on a pad against a wall, squeeze the glute. Hip flexors tighten from running, lunges and sitting.', { mode: 'mobility' }),
+  it('Calf wall stretch, straight and bent knee', '30 s each/side', 'Straight knee = calf, bent knee = soleus.', { mode: 'mobility' }),
+  it('90/90 hip switches', '8/side', 'Sit, both knees bent at 90°, rotate side to side slowly. Hip rotation for squats and lunges.', { mode: 'mobility' }),
+] };
 
 /* ── Tuesday: VO₂max bike + run off the bike + Upper A ──
    After the optional easy Monday (or a rest day), so the key engine session is fresh. Bench
@@ -264,6 +291,7 @@ function vo2DayBuild(w, v, r) {
       { title: 'Warm-up · 10 min', items: [it('Easy spin, build to moderate', '10 min', 'Last 2 min include 2 × 15 s spin-ups', { mode: 'bike' })] },
       { title: 'Main set', items: v.main },
       { title: 'Run off the bike', items: [run(r[0], r[1], w <= 3 ? 'Treadmill 1%, quick short steps (+5–10% cadence). Pain must stay ≤3/10.' : 'Easy, HR ≤150. Quick cadence. Feels awkward first: that is the HYROX transition.', r[2])] },
+      SHOULDER_PREP('Shoulder prep · 3 min'),
       ...upperA(w),
     ],
     timers: [v.timer],
@@ -282,7 +310,7 @@ function lowerA(w) {
   const nord = w <= 2 ? '2×4' : isDeload(w) || w >= 13 ? '2×5' : w >= 9 ? '3×6' : '3×5';
   const mins = 8 + plyoMin(PLYO[w].wed) + 3 + heavySets(w, sq) * 3 + sets(w, 3) * 3 + sets(w, 4) * 4 + sets(w, 3) * 2.5 + WB_MIN[w] + n * 3;
   return {
-    kind: 'strength', title: `Lower A · squat, sleds, calves${isDeload(w) ? ' · deload' : ''}`, duration: dur(mins), intensity: 'Moderate',
+    kind: 'strength', title: `Lower A · squat, sleds, calves${isDeload(w) ? ' · deload' : ''}`, duration: dur(mins, 5), intensity: 'Moderate',
     tags: ['Legs', 'Sleds', 'Calves', 'Wall balls'],
     purpose: 'Heavy squats and both sleds for the stations, Nordics for the hamstrings, <b>soleus and calf capacity to protect the shins</b>, then the wall-ball block. Heavy strength 2×/week improves running economy 2–8% (Blagrove 2018) and cuts sports injuries (Lauersen 2014).',
     blocks: [
@@ -307,6 +335,7 @@ function lowerA(w) {
         it('Tibialis raises', '2×20', 'Back against a wall, heels down, toes up.', { mode: 'calf' }),
         it('Half-kneeling Pallof press', `${n}×10/side`, 'Cable or band at chest height, inside knee down. Press out, hold 2 s, don\'t let it turn you. Anti-rotation: the trunk job in sled pulls and every running stride.', { load: 'cable or band' }),
       ] },
+      COOL_DOWN,
     ],
     timers: wb.timer ? [wb.timer] : [],
   };
@@ -347,6 +376,7 @@ function rowDay(w) {
       : 'Threshold work raises the pace you can hold for 90 minutes: the intensity HYROX actually lives at (≈80% of race time above 90% HRmax, Brandt 2025). <b>HYROX session tomorrow: RPE 7, never harder, and carbs within an hour after.</b>'} Then Upper B: shoulders, lats, upper chest, triceps and biceps.`,
     blocks: [
       { title: 'Row', items: [it('HR check: 5 min at 2:35/500 m', '5 min', 'Damper 5, about 20 strokes/min, hold 2:35 on the monitor. Note your HR at the end (Progress → HR at 2:35 row). Lower over the weeks = fitter.', { bench: 'hrRow', mode: 'row', only: 'noWatts' }), ...r.items] },
+      SHOULDER_PREP('Shoulder & upper-back prep · 3 min', true),
       ...upperB(w),
     ],
     timers: r.timer ? [r.timer] : [],
@@ -364,17 +394,19 @@ function longRunLowerB(w) {
   const simWeek = w === 11; // two days after the full simulation: lighter legs
   const dlSets = simWeek ? 3 : heavySets(w, dl);
   const tri = simWeek ? 2 : musc(w);
-  const mins = r[2] + plyoMin(PLYO[w].sun) + 3 + dlSets * 3 + BBJ_MIN[w] + tri * 4 + 2 + tri * 1.5;
-  const opt = 0;
+  const mins = 3 + r[2] + plyoMin(PLYO[w].sun) + 3 + dlSets * 3 + BBJ_MIN[w] + tri * 4 + 2 + tri * 1.5;
+  const opt = 5; // cool-down mobility
   return {
     kind: 'strength', title: `${w <= 3 || w === 11 ? 'Run' : 'Long run'} + Lower B · deadlift, burpees${isDeload(w) ? ' · deload' : ''}`, duration: dur(mins, opt), intensity: 'Moderate',
     tags: ['Run', 'Legs', 'BBJ', 'Hamstrings'],
     purpose: `${w <= 3 ? 'Walk-run' : 'Long run'} while fresh, hops, then the heavy hinge for the posterior chain, burpee broad jumps (Rio: 10:03 → target 6:45), and a quad-hamstring-calf circuit for leg muscle.` + (simWeek ? ' <b>Two days after the full simulation: one set less and RPE 7.</b>' : ''),
     blocks: [
+      RUN_PREP,
       { title: w <= 3 || w === 11 ? 'Easy run' : 'Long run · outdoors OK', items: [run(r[0], r[1], w <= 3
         ? 'Treadmill 1% or flat soft surface. Quick steps. Stop if pain >3/10.'
         : `Your longest run of the week. Outside is fine: even, flat-ish route, easy pace (HR ≤150, full sentences). Easy pace matters most: shinbone strain rises with speed. Cadence +5%. Never more than 10% longer than your longest run in the last 30 days (the app checks your Garmin runs).${w >= 9 ? ' Buenos Aires summer: go early and drink after.' : ''}`, r[2])] },
       plyoBlock(PLYO[w].sun, 'sun'),
+      HINGE_PREP,
       { title: 'Heavy · hinge', lift: 'lower', items: [
         it('Trap-bar deadlift (or RDL)', `${dlSets}×${dl[1]}`, `${simWeek ? 'RPE 7 this week. ' : ''}${RPE(w)} Hips back, lats tight, 2 warm-up sets first.`, { load: 'log kg', bench: 'dl1rm' }),
       ] },
@@ -385,6 +417,7 @@ function longRunLowerB(w) {
         calf('Standing calf raise, loaded', `${tri}×10–15`, CALF_STAND),
       ] },
       { title: 'Core · carry', lift: 'core', items: [it('Suitcase carry', `${tri}×30 m/side`, 'One heavy DB in one hand, walk tall without leaning: the other side of your trunk does the work (anti-side-bend). Doubles as grip for the sled pull and farmers carry.', { load: '32–40 kg' })] },
+      COOL_DOWN,
     ],
     timers: b.timer ? [b.timer] : [],
   };

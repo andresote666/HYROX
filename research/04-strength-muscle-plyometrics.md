@@ -181,6 +181,33 @@ Weeks 1–2 start lower (7–10) so soreness doesn't spoil the first runs. Deloa
 - **No extra time:** the core work sits in rest periods of existing supersets, adding about 3–5 minutes a day.
 - **Taper:** weeks 14–15 keep a light ab wheel + Pallof pair.
 
+## 6c. Mobility (added 29 Nov)
+
+**The evidence:**
+- Strength training through a full range improved range of motion as much as stretching (no difference; 11 RCTs, 452 people) [EVIDENCE, Afonso 2021].
+- Static and PNF stretching had no clear effect on all-cause or overuse injuries [EVIDENCE, Behm 2016 review].
+- Static holds ≥60 s per muscle cut performance about 4.6%, versus about 1.1% for shorter holds [EVIDENCE, Behm 2016].
+- Dynamic stretching gives small-to-moderate performance gains when done within minutes of the activity [EVIDENCE, Behm 2016].
+
+**So [ANALYSIS]:**
+- The deep squats, split squats, deadlifts, deep-stretch calf raises, Copenhagen planks and lateral lunges already carry most of the range-of-motion work.
+- Extra mobility is short, dynamic and placed right before the work that needs it.
+- Static holds stay under 60 s and come after training.
+
+| Day | Mobility | Why there |
+|---|---|---|
+| Tue | Shoulder prep, 3 min after the run: band pull-aparts, wall slides, open books | Bench + weighted pull-ups next; uses the existing run→gym transition, no extra time |
+| Wed | Warm-up: ankle rocks, 90/90 hips, glute bridges (jumps finish it) | Squat depth and landings |
+| Thu | Shoulder & upper-back prep, 3 min: band pull-aparts, wall slides, foam-roller thoracic extension | Overhead press and wall balls need overhead range without a low-back arch |
+| Fri | HYROX warm-up: leg swings, lunges with reach | Already there |
+| Sun | Run warm-up, 3 min (leg swings, ankle rocks, walking lunge with reach); hinge prep, 2 min (dowel hinge, glute bridge) before the deadlift | The long run used to start cold |
+| Wed, Sun | Optional 5-min cool-down: couch stretch, calf wall stretch straight + bent knee, 90/90 hip switches, 30 s holds | Hip flexors (running, lunges, sitting), calf/soleus, hip rotation |
+| Mon (opt), Sat | 10 min hips, upper back, calves | Already there |
+
+**Time:**
+- Only Sunday grows, by 3 minutes. To keep week 9's Sunday within 90 minutes, its burpee block now follows 2-minute hard bike efforts instead of 3.
+- Tuesday and Thursday use the existing transition minutes.
+
 ## 7. Time budget (estimated from the actual sets)
 
 | | Mon (optional) | Tue | Wed | Thu | Fri | Sat | Sun |
@@ -239,4 +266,6 @@ Creatine monohydrate (3–5 g/day) is the best-supported supplement for adding s
 - Hübscher et al. 2010, MSSE, neuromuscular training for injury prevention: https://pubmed.ncbi.nlm.nih.gov/19952811/
 - Sato & Mokha 2009, JSCR, core training and 5000 m: https://pubmed.ncbi.nlm.nih.gov/19077735/
 - Behm et al. 2005, JSCR, trunk activation with unilateral exercises: https://pubmed.ncbi.nlm.nih.gov/15705034/
+- Afonso et al. 2021, Healthcare, strength training vs stretching for ROM: https://pubmed.ncbi.nlm.nih.gov/33917036/
+- Behm et al. 2016, Appl Physiol Nutr Metab, acute effects of stretching: https://pubmed.ncbi.nlm.nih.gov/26642915/
 - Kreider et al. 2017, JISSN, creatine position stand: https://jissn.biomedcentral.com/articles/10.1186/s12970-017-0173-z

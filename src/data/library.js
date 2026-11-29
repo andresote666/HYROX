@@ -48,6 +48,8 @@ export const SOURCES = [
   ['Hübscher et al. 2010, MSSE: neuromuscular training for sports injury prevention', 'https://pubmed.ncbi.nlm.nih.gov/19952811/'],
   ['Sato & Mokha 2009, JSCR: core strength training and 5000 m performance', 'https://pubmed.ncbi.nlm.nih.gov/19077735/'],
   ['Behm et al. 2005, JSCR: trunk muscle activity with unstable and unilateral exercises', 'https://pubmed.ncbi.nlm.nih.gov/15705034/'],
+  ['Afonso et al. 2021, Healthcare: strength training vs stretching for range of motion (meta-analysis)', 'https://pubmed.ncbi.nlm.nih.gov/33917036/'],
+  ['Behm et al. 2016, APNM: acute effects of stretching on performance, range of motion and injury', 'https://pubmed.ncbi.nlm.nih.gov/26642915/'],
   ['Díaz-Lara et al. 2024: delaying post-exercise carbohydrate impairs next-day high-intensity capacity', 'https://acuresearchbank.acu.edu.au/download/d852bdb103cd728debcfa7aed46b651425516cf9f7a234b4d3c390d18b4b89e6/6643287/OA_D%C3%ADaz-Lara_2024_Delaying_post-exercise_carbohydrate_intake_impairs.pdf'],
   ['Warden et al. 2016 (adapted, BJSM blog): graded return-to-run for bone stress injury', 'https://blogs.bmj.com/bjsm/files/2019/05/Table-D-Graded-Return-to-Run-Program-for-Bone-Stress-Injury-adapted-from-Warden-et-al-2016.pdf'],
   ['Hybrid Fitness Media: HYROX competition standards 2026/27', 'https://hybridfitnessmedia.com/2026/06/24/hyrox-competition-standards-2026-27-season/'],
