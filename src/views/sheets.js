@@ -12,6 +12,7 @@ import { RPE_LABELS, suggestedMinutes } from '../logic/load.js';
 import { sessionFor } from '../data/plan.js';
 import { autoGarmin } from '../actions.js';
 import { parseSet } from '../logic/lifts.js';
+import { translate, LANGS, LANG } from '../i18n.js';
 
 const tone = (v, [g, y]) => (v <= g ? 'g' : v <= y ? 'y' : 'r');
 
@@ -145,6 +146,10 @@ function settingsSheet() {
       <div><div class="eyebrow">Athlete & data</div><div class="h1" style="margin-top:4px">Settings</div></div>
       <button class="icon-btn" data-act="close-sheet" aria-label="Close">${icons.close}</button>
     </div>
+    <div class="field" style="margin-bottom:14px"><label>Language · Idioma</label>
+      <div class="seg" role="radiogroup" aria-label="Language">
+        ${LANGS.map(l => `<button role="radio" aria-checked="${LANG === l.id}" class="${LANG === l.id ? 'on' : ''}" data-act="set-lang" data-lang="${l.id}" data-i18n="no">${l.label}</button>`).join('')}
+      </div></div>
     <div class="grid-2">
       ${field('p-age', 'Age', p.age)}
       ${field('p-height', 'Height (cm)', p.heightCm)}
@@ -268,8 +273,8 @@ export function handleSheetAction(act, el, ui) {
     case 'save-rpe': {
       const key = el.dataset.date;
       const mins = Number(document.getElementById('rpe-mins').value);
-      if (ui.draft.rpe === null) { document.getElementById('rpe-err').textContent = 'Tap how hard it felt, 0 to 10.'; return true; }
-      if (!(mins >= 5 && mins <= 300)) { document.getElementById('rpe-err').textContent = 'Enter the minutes you trained (5–300).'; return true; }
+      if (ui.draft.rpe === null) { document.getElementById('rpe-err').textContent = translate('Tap how hard it felt, 0 to 10.'); return true; }
+      if (!(mins >= 5 && mins <= 300)) { document.getElementById('rpe-err').textContent = translate('Enter the minutes you trained (5–300).'); return true; }
       store.done[key] = { items: {}, ...store.done[key], complete: true, rpe: ui.draft.rpe, mins: Math.round(mins) };
       save();
       ui.sheet = null; ui.draft = null;
@@ -303,7 +308,7 @@ export function handleSheetAction(act, el, ui) {
     case 'save-weight': {
       const kg = Number(document.getElementById('w-in').value);
       const date = document.getElementById('w-date').value || dayKey();
-      if (!(kg > 50 && kg < 160)) { document.getElementById('w-err').textContent = 'Enter a weight between 50 and 160 kg.'; return true; }
+      if (!(kg > 50 && kg < 160)) { document.getElementById('w-err').textContent = translate('Enter a weight between 50 and 160 kg.'); return true; }
       store.weights = store.weights.filter(w => w.date !== date).concat({ date, kg: Math.round(kg * 10) / 10 });
       save();
       ui.sheet = null; render(); toast(`${kg.toFixed(1)} kg logged`);
@@ -315,14 +320,23 @@ export function handleSheetAction(act, el, ui) {
       const set = b.unit === 'e1rm' ? parseSet(raw) : null;
       const value = b.unit === 'time' ? parseTime(raw) : b.unit === 'e1rm' ? set?.e1rm : Number(raw);
       if (!Number.isFinite(value) || value <= 0) {
-        document.getElementById('b-err').textContent = b.unit === 'time' ? 'Use minutes:seconds, for example 4:05.'
-          : b.unit === 'e1rm' ? 'Use weight x reps, for example 100 x 5 (1–10 reps).' : 'Enter a number.';
+        document.getElementById('b-err').textContent = translate(b.unit === 'time' ? 'Use minutes:seconds, for example 4:05.'
+          : b.unit === 'e1rm' ? 'Use weight x reps, for example 100 x 5 (1–10 reps).' : 'Enter a number.');
         return true;
       }
       const date = document.getElementById('b-date').value || dayKey();
       store.benchmarks.push({ id: b.id, date, value, ...(set ? { set: `${set.kg} × ${set.reps}` } : {}) });
       save();
       ui.sheet = null; render(); toast('Result saved');
+      return true;
+    }
+    case 'set-lang': {
+      const lang = el.dataset.lang === 'es' ? 'es' : 'en';
+      if (store.profile.lang !== lang) {
+        store.profile.lang = lang;
+        save();
+        location.reload(); // the whole app (plan text, voice, watch workouts) switches on reload
+      }
       return true;
     }
     case 'save-settings': {
@@ -343,7 +357,7 @@ export function handleSheetAction(act, el, ui) {
     case 'save-sync': {
       store.sync.token = document.getElementById('sync-token').value.trim();
       save();
-      el.textContent = 'Syncing…';
+      el.textContent = translate('Syncing…');
       el.setAttribute('disabled', '');
       syncNow().then(r => { render(); toast(r.ok ? 'Garmin data synced' : r.message); });
       return true;
@@ -360,7 +374,7 @@ export function handleSheetAction(act, el, ui) {
     case 'reset-all': {
       if (el.dataset.confirm !== '1') {
         el.dataset.confirm = '1';
-        el.textContent = 'Tap again to erase everything';
+        el.textContent = translate('Tap again to erase everything');
         return true;
       }
       resetAll(); ui.sheet = null; render(); toast('All data erased');

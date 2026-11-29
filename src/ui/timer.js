@@ -3,7 +3,8 @@
                    sets?: number, setRest?: seconds }  (all times in seconds)
    or { title, steps: [{ label, kind: 'work'|'rest'|'prep', secs, cue }] } */
 import { icons } from './icons.js';
-import { say, stopVoice, toggleVoice, voiceOn, voiceSupported, shortCue, spokenTime } from './voice.js';
+import { say, stopVoice, toggleVoice, voiceOn, voiceSupported, shortCue, spokenTime, sv } from './voice.js';
+import { localizeDom, translate } from '../i18n.js';
 
 let ctx = null;
 let muted = false;
@@ -57,16 +58,16 @@ export function buildSteps(spec) {
 /* What the voice says when a block starts. Short intervals (like 30/15)
    get one word so the voice doesn't talk over the effort. */
 function announce(st, next) {
-  const label = String(st.label).replace(/·/g, ',');
+  const label = sv(String(st.label)).replace(/·/g, ',');
   const time = spokenTime(st.secs);
   const short = st.secs < 60;
   if (st.kind === 'work') {
-    if (short && st.rep > 0) return `${st.rep + 1}. Go.`;
+    if (short && st.rep > 0) return `${st.rep + 1}. ${sv('Go.')}`;
     return `${label}. ${time}. ${shortCue(st.cue)}`;
   }
   if (st.kind === 'rest') {
-    if (short) return 'Easy.';
-    return `Recover. ${time}.${next ? ` Next, ${String(next.label).replace(/·/g, ',').toLowerCase()}.` : ''}`;
+    if (short) return sv('Easy.');
+    return `${sv('Recover.')} ${time}.${next ? ` ${sv('Next')}, ${sv(String(next.label)).replace(/·/g, ',').toLowerCase()}.` : ''}`;
   }
   return `${label}. ${time}. ${shortCue(st.cue)}`;
 }
@@ -90,7 +91,7 @@ export function openTimer(spec, onClose) {
   const root = document.createElement('div');
   root.className = 'timer';
   root.setAttribute('role', 'dialog');
-  root.setAttribute('aria-label', `${spec.title} timer`);
+  root.setAttribute('aria-label', translate(`Timer · ${spec.title}`));
   document.body.appendChild(root);
   lockScreen();
 
@@ -126,6 +127,7 @@ export function openTimer(spec, onClose) {
         <button class="btn btn-primary" data-t="toggle">${running ? icons.pause + ' Pause' : icons.play + (elapsed() > 0 ? ' Resume' : ' Start')}</button>
         <button class="btn btn-ghost" data-t="skip" aria-label="Skip block">${icons.skip}</button>
       </div>`;
+    localizeDom(root);
   }
 
   function advance() {
@@ -133,11 +135,11 @@ export function openTimer(spec, onClose) {
       running = false;
       beep(660, 0.25); setTimeout(() => beep(880, 0.25), 260); setTimeout(() => beep(1100, 0.4), 520);
       buzz([200, 100, 200, 100, 400]);
-      say('Session done. Cool down, then check your shins.');
+      say(sv('Session done. Cool down, then check your shins.'));
       remaining = 0;
       paint();
-      root.querySelector('.timer-phase').textContent = 'Done';
-      root.querySelector('.timer-cue').textContent = 'Session logged. Cool down, then check your shins.';
+      root.querySelector('.timer-phase').textContent = translate('Done');
+      root.querySelector('.timer-cue').textContent = translate('Session logged. Cool down, then check your shins.');
       return;
     }
     idx++;
@@ -160,8 +162,8 @@ export function openTimer(spec, onClose) {
       lastWhole = whole;
       if (whole <= 3 && whole > 0) beep(740, 0.08, 0.2);
       const st = steps[idx];
-      if (st.kind !== 'prep' && st.secs >= 60 && whole === 10) say('10 seconds', { interrupt: false });
-      if (st.kind === 'work' && st.secs >= 60 && whole === Math.round(st.secs / 2)) say('Halfway', { interrupt: false });
+      if (st.kind !== 'prep' && st.secs >= 60 && whole === 10) say(sv('10 seconds'), { interrupt: false });
+      if (st.kind === 'work' && st.secs >= 60 && whole === Math.round(st.secs / 2)) say(sv('Halfway'), { interrupt: false });
       if (remaining <= 0) { advance(); lastWhole = Math.ceil(remaining); }
       else {
         const clock = root.querySelector('.timer-clock');
@@ -192,7 +194,7 @@ export function openTimer(spec, onClose) {
     const a = b.dataset.t;
     if (a === 'close') return close();
     if (a === 'mute') { muted = !muted; paint(); return; }
-    if (a === 'voice') { if (toggleVoice()) say('Voice cues on'); paint(); return; }
+    if (a === 'voice') { if (toggleVoice()) say(sv('Voice cues on')); paint(); return; }
     if (a === 'toggle') {
       running = !running;
       if (running) {

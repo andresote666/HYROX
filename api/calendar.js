@@ -6,6 +6,7 @@
    session; the app shows today's version when you open it. */
 import { sessionFor, PLAN_START, RACE_DAY } from '../src/data/plan.js';
 import { dayKey, addDays } from '../src/store.js';
+import { translate } from '../src/i18n.js';
 
 const esc = s => String(s).replace(/<[^>]+>/g, '').replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n');
 // RFC 5545 folds lines at 75 octets; 60 characters keeps multi-byte text (×, ·, ₂) safely under it.
@@ -15,6 +16,8 @@ const compact = k => k.replace(/-/g, '');
 export default function handler(req, res) {
   const q = req.query || {};
   const time = /^([01]\d|2[0-3]):[0-5]\d$/.test(q.time) ? q.time : '07:00';
+  const lang = q.lang === 'es' ? 'es' : 'en';
+  const L = s => translate(s, lang);
   const hhmm = time.replace(':', '');
   // Buenos Aires is UTC−3 all year; start yesterday so today's alert is always there
   const local = new Date(Date.now() - 3 * 3600 * 1000);
@@ -32,11 +35,11 @@ export default function handler(req, res) {
     if (key > RACE_DAY) break;
     const s = sessionFor(key);
     if (!s) continue;
-    const what = s.kind === 'race' ? s.title : s.kind === 'rest' ? 'rest day' : s.title;
-    const summary = s.kind === 'race' ? `🏁 ${s.title}` : `Shin check · ${what}`;
+    const what = s.kind === 'race' ? L(s.title) : s.kind === 'rest' ? L('rest day') : L(s.title);
+    const summary = s.kind === 'race' ? `🏁 ${L(s.title)}` : `${L('Shin check')} · ${what}`;
     const desc = s.kind === 'race'
-      ? `${s.purpose}\n\nOpen the app: ${url}`
-      : `45-second shin check, then the app adapts today's session.\n\nPlanned: ${s.title} (${s.duration}, ${s.intensity}).\n\nOpen the app: ${url}`;
+      ? `${L(s.purpose.replace(/<[^>]+>/g, ''))}\n\n${L('Open the app:')} ${url}`
+      : `${L('45-second shin check, then the app adapts today\'s session.')}\n\n${L('Planned:')} ${L(s.title)} (${L(s.duration)}, ${L(s.intensity)}).\n\n${L('Open the app:')} ${url}`;
     lines.push(
       'BEGIN:VEVENT',
       `UID:hyrox-${compact(key)}@hyrox-prep`,

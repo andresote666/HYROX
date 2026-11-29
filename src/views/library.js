@@ -82,7 +82,7 @@ function sources() {
       <button class="link-btn" data-act="lib" data-sec="stations">${icons.chevronL} Back to the Library</button>
       <h3 class="h2" style="margin-top:10px">Research sources</h3>
       <p class="small" style="margin:4px 0 14px">The studies and coaching sources behind the plan. HYROX-specific research is still thin (one lab study of 11 athletes), so station advice mostly comes from experienced coaches and race data.</p>
-      <ol class="src-list">${SOURCES.map(([t, u]) => `<li><a href="${u}" target="_blank" rel="noopener">${esc(t)}</a></li>`).join('')}</ol>
+      <ol class="src-list" data-i18n="no">${SOURCES.map(([t, u]) => `<li><a href="${u}" target="_blank" rel="noopener">${esc(t)}</a></li>`).join('')}</ol>
     </section>`;
 }
 

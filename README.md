@@ -31,6 +31,16 @@ Plain rules on your own data, shown in Progress → What the app has learned:
 - **Shin limit**: run minutes vs the next morning's check-in; easy runs are capped above the length that keeps leading to amber/red mornings.
 - **Calories**: 21-day weight slope; adds 100–200 kcal when losing > 0.5 kg/week, trims 150 when flat.
 
+### Language (English / Español)
+
+Settings → Language switches the whole app to Argentine Spanish (voseo): screens, plan, guide, meals, spoken timer cues (Spanish voice, es-AR first), watch workouts (accents removed for the watch) and the calendar feed (`&lang=es`).
+English stays the source text in the code, so every rule that reads exercise names keeps working; `src/i18n.js` translates at the edges with a dictionary that turns numbers, dates and weekdays into placeholders and writes numbers the Argentine way (1.000 m, 2,5 kg).
+- `src/i18n/es.js`: generated dictionary · `src/i18n/es-manual.js`: hand-written entries (win over generated).
+- `scripts/i18n-glossary.md`: exercise names and style rules.
+- `node scripts/i18n-extract.mjs --missing`: new English texts without Spanish.
+- `node scripts/i18n-check.mjs`: runs every plan week, shin status, check-in, watch workout and the calendar through Spanish; must print "SPANISH COVERAGE COMPLETE".
+- In the browser (Spanish mode), `window.__i18nMissing` lists anything shown on screen that is still English.
+
 ### Morning reminder
 
 `/api/calendar?time=07:00` is an iCalendar feed (no personal data, no token): a daily 10-minute event "Shin check · <planned session>" with an alert. Settings → Morning reminder subscribes to it with `webcal://`.

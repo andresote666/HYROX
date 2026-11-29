@@ -36,7 +36,7 @@ function menu(ui) {
       <div class="eyebrow">${esc(d.when)}</div>
       <div class="h2" style="margin-top:2px">${esc(d.label)}${type === todayType && session ? ` <span class="small">· today: ${esc(session.title)}</span>` : ''}</div>
       <div class="stat-tiles" style="margin-top:12px">
-        <div class="tile"><span class="num">${(t.kcal + (maint ? 300 : 0) + adj.delta).toLocaleString()}</span><small>kcal</small></div>
+        <div class="tile"><span class="num">${(t.kcal + (maint ? 300 : 0) + adj.delta).toLocaleString('en-US')}</span><small>kcal</small></div>
         <div class="tile"><span class="num">${t.p}</span><small>g protein</small></div>
         <div class="tile"><span class="num">${t.c + (maint ? 40 : 0) + Math.round(adj.delta / 4)}</span><small>g carbs</small></div>
         <div class="tile"><span class="num">${t.f + (maint ? 10 : 0)}</span><small>g fat</small></div>
@@ -117,7 +117,7 @@ function why() {
       <h3 class="h2" style="margin-top:2px">Good foods, wrong amounts for now</h3>
       <div class="cmp" style="margin-top:12px">
         <div class="cmp-row head"><span></span><span>Doc said</span><span>Foods gave</span><span>Now</span></div>
-        ${row('Calories', s.kcal.toLocaleString(), a.kcal.toLocaleString(), `${r.kcal.toLocaleString()}–${b.kcal.toLocaleString()}`)}
+        ${row('Calories', s.kcal.toLocaleString('en-US'), a.kcal.toLocaleString('en-US'), `${r.kcal.toLocaleString('en-US')}–${b.kcal.toLocaleString('en-US')}`)}
         ${row('Protein', `${s.p} g`, `${a.p} g`, `${r.p}–${b.p} g`)}
         ${row('Carbs', `${s.c} g`, `${a.c} g`, `${r.c}–${b.c} g`)}
         ${row('Fat', `${s.f} g`, `${a.f} g`, `${r.f}–${tr.f} g`)}

@@ -225,12 +225,12 @@ function loadCard() {
         <div class="load-bars">
           ${weeks.map(x => `
             <div class="lb ${x.w === cw ? 'cur' : ''}">
-              <span class="num">${x.n ? x.sum.toLocaleString() : ''}</span>
+              <span class="num">${x.n ? x.sum.toLocaleString('en-US') : ''}</span>
               <i style="height:${x.n ? Math.max(6, (x.sum / max) * 100) : 4}%"></i>
               <small>W${x.w}${DELOAD.has(x.w) ? '·d' : ''}</small>
             </div>`).join('')}
         </div>
-        <p class="small" style="margin-top:10px">${sp.ready ? (spikeText(sp) || `Last 7 days: ${sp.last7.toLocaleString()} (${sp.pct >= 0 ? '+' : ''}${sp.pct}% vs your usual week). A steady build is what the shins like.`) : 'After about 2 weeks of ratings, the app compares each week with the three before and warns you about sudden jumps.'}</p>` : `
+        <p class="small" style="margin-top:10px">${sp.ready ? (spikeText(sp) || `Last 7 days: ${sp.last7.toLocaleString('en-US')} (${sp.pct >= 0 ? '+' : ''}${sp.pct}% vs your usual week). A steady build is what the shins like.`) : 'After about 2 weeks of ratings, the app compares each week with the three before and warns you about sudden jumps.'}</p>` : `
         <p class="small" style="margin-top:6px">After each session, tap how hard it felt (0–10). Effort × minutes = load. It counts sleds, lunges and wall balls properly, which your watch misses, and flags week-to-week jumps that often come before shin pain.</p>`}
       <details class="why"><summary>${icons.info}<span>Why</span>${icons.chevron}</summary>
         <p>Session effort (sRPE) is one of the most validated ways to track load in mixed training. Weeks that jump well above your recent average are linked to more injuries. Deload weeks (·d) are meant to be lower.</p>

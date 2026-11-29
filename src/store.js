@@ -18,6 +18,7 @@ const defaults = () => ({
     bikeWatts: false, // gym spin bike has no screen
     voice: true,      // spoken cues in the timers
     reminderTime: '07:00', // daily calendar reminder (Settings → Morning reminder)
+    lang: 'en',            // 'en' | 'es' (Settings → Language)
   },
   checkins: {},     // { 'YYYY-MM-DD': { morning, hop, palpation, focal, settled, sleep, energy, status, ts } }
   done: {},         // { 'YYYY-MM-DD': { items, complete, auto, rpe (0–10), mins } }

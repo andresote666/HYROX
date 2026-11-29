@@ -9,6 +9,7 @@ import { openSimTimer } from './ui/simtimer.js';
 import { partsForSession, partsForType, SIM_TYPES, deleteSim } from './logic/sim.js';
 import { sessionFor } from './data/plan.js';
 import { sendToGarmin, upcomingKeys, garminAutoSend } from './logic/garmin.js';
+import { translate } from './i18n.js';
 
 /* After a simulation closes: log the session and ask for effort. */
 function afterSim(ui, key) {
@@ -83,7 +84,7 @@ export function handleAction(act, el, ui) {
       break;
     }
     case 'sim-delete':
-      if (el.dataset.confirm !== '1') { el.dataset.confirm = '1'; el.textContent = 'Tap again to delete'; break; }
+      if (el.dataset.confirm !== '1') { el.dataset.confirm = '1'; el.textContent = translate('Tap again to delete'); break; }
       deleteSim(el.dataset.id); render(); toast('Simulation deleted');
       break;
     case 'toggle-review':
@@ -177,7 +178,7 @@ export function handleAction(act, el, ui) {
       break;
     case 'garmin-send': {
       el.setAttribute('disabled', '');
-      el.textContent = 'Sending…';
+      el.textContent = translate('Sending…');
       const from = key > dayKey() ? key : dayKey();
       const first = !store.garmin.last;
       sendToGarmin(upcomingKeys(from)).then(r => {
@@ -192,7 +193,7 @@ export function handleAction(act, el, ui) {
       store.profile.reminderTime = /^\d\d:\d\d$/.test(t) ? t : '07:00';
       save();
       // webcal:// makes iPhone and Mac offer "Subscribe" (Android: Google Calendar → From URL, https link)
-      location.href = `webcal://${location.host}/api/calendar?time=${store.profile.reminderTime}`;
+      location.href = `webcal://${location.host}/api/calendar?time=${store.profile.reminderTime}${store.profile.lang === 'es' ? '&lang=es' : ''}`;
       toast('Choose Subscribe, then set the alert sound if you like');
       break;
     }

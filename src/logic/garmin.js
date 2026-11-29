@@ -12,6 +12,12 @@ import { store, save, dayKey, addDays } from '../store.js';
 import { resolveDay } from './day.js';
 import { TARGETS } from '../data/races.js';
 import { toSec } from '../data/results.js';
+import { LANG, translate, plain, markDone } from '../i18n.js';
+/* Watch text in the app's language, without accents. intervals.icu keywords
+   (Press lap, % HR, Pace) stay in English. */
+const wl = t => (LANG === 'es' && t ? markDone(plain(translate(String(t)))) : t);
+// a separate easy warm-up line, in either language (dropped when the interval timer has its own warm-up)
+const EASY_LINE = new RegExp(`^- (${['Easy spin', 'Easy row'].flatMap(x => [x, wl(x)]).join('|')}) `);
 
 const SPORT = { run: 'Run', bike: 'Ride', row: 'Rowing' };
 const HR = { easy: '60-70% HR', z2: '70-78% HR', thr: '82-88% HR', vo2: '88-95% HR', long: '85-92% HR' };
@@ -21,7 +27,7 @@ export const DAYS_AHEAD = 7;
 // Step names must not contain numbers or units: intervals.icu would read them as durations or targets.
 const UNIT_WORDS = /\b(HR|LTHR|FTP|Pace|rpm|spm|bpm|ramp|freeride|press|lap|Z\d|km|kg|min|mtr|m|s|w)\b/gi;
 export function stepName(t) {
-  const out = String(t || '')
+  const out = String(wl(t) || '')
     .replace(/<[^>]+>/g, '')
     .replace(/\([^)]*\)/g, ' ')
     .replace(/\d+([.,:]\d+)*/g, ' ')
@@ -30,7 +36,7 @@ export function stepName(t) {
     .replace(/[·:+~–—/%≤≥<>′″'"→,;.!?-]/g, ' ')
     .replace(/\s+/g, ' ')
     .trim();
-  return out ? out[0].toUpperCase() + out.slice(1) : '';
+  return markDone(out ? out[0].toUpperCase() + out.slice(1) : '');
 }
 
 export function dur(secs) {
@@ -90,17 +96,17 @@ class Workout {
     this.secs = 0;
   }
   section(title, reps = 1) {
-    const s = { title, reps, lines: [], secs: 0 };
+    const s = { title: wl(title), reps, lines: [], secs: 0 };
     this.sections.push(s);
     return s;
   }
   add(sec, text, secs, target = '') {
-    sec.lines.push(`- ${text ? `${text} ` : ''}${dur(secs)}${target ? ` ${target}` : ''}`);
+    sec.lines.push(`- ${text ? `${wl(text)} ` : ''}${dur(secs)}${target ? ` ${target}` : ''}`);
     sec.secs += secs;
   }
   lap(sec, text, secs) {
     const est = Math.max(60, Math.round(secs / 60) * 60); // only an estimate: the step ends when you press lap
-    sec.lines.push(`- Press lap ${text} ${dur(est)}`);
+    sec.lines.push(`- Press lap ${wl(text)} ${dur(est)}`);
     sec.secs += est;
   }
   get text() {
@@ -152,7 +158,7 @@ function addCardio(w, sec, item, block) {
       return true;
     }
     if (/\b1 km\b/.test(item.dose) && !item.adapted) {
-      sec.lines.push(`- Run 1km ${paceRange(item.detail)}`);
+      sec.lines.push(`- ${wl('Run')} 1km ${paceRange(item.detail)}`);
       sec.secs += 330;
       return true;
     }
@@ -229,7 +235,7 @@ function cardioWorkouts(s) {
       if (t) {
         timers = timers.filter(x => x !== t);
         // the timer has its own warm-up: drop the separate warm-up item
-        if (t.warmup || t.steps) cur.sections = cur.sections.filter(sec => !sec.lines.every(l => /Easy spin|Easy row/.test(l)));
+        if (t.warmup || t.steps) cur.sections = cur.sections.filter(sec => !sec.lines.every(l => EASY_LINE.test(l)));
         const laterSame = s.blocks.flatMap(x => x.items).slice(s.blocks.flatMap(x => x.items).indexOf(i) + 1).find(x => SPORT[x.mode]);
         addTimer(cur, t, { cooldown: !laterSame || SPORT[laterSame.mode] !== sport });
         cur.sec = cur.section('Then');
@@ -248,7 +254,7 @@ export function workoutsFor(key) {
   const s = day?.session;
   if (!s || s.kind === 'rest' || s.kind === 'race') return [];
   const list = ['sim', 'station'].includes(s.kind) ? simWorkout(s) : cardioWorkouts(s);
-  return list.map(w => ({ type: w.sport, name: w.name.slice(0, 80), description: w.text, moving_time: Math.round(w.total) }));
+  return list.map(w => ({ type: w.sport, name: wl(w.name).slice(0, 80), description: w.text, moving_time: Math.round(w.total) }));
 }
 
 /* ── sending ── */

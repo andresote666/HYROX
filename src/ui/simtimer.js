@@ -7,8 +7,9 @@ import { icons } from './icons.js';
 import { esc } from './components.js';
 import { fmtSec } from '../data/results.js';
 import { lockScreen, releaseScreen, beep, buzz } from './timer.js';
-import { say, stopVoice, toggleVoice, voiceOn, voiceSupported, spokenTime } from './voice.js';
+import { say, stopVoice, toggleVoice, voiceOn, voiceSupported, spokenTime, sv } from './voice.js';
 import { saveSim } from '../logic/sim.js';
+import { localizeDom } from '../i18n.js';
 
 const signed = s => `${s < 0 ? '−' : '+'}${fmtSec(Math.abs(s))}`;
 const aheadText = d => (Math.abs(d) < 2 ? 'on plan' : `${fmtSec(Math.abs(d))} ${d < 0 ? 'ahead' : 'behind'}`);
@@ -117,6 +118,7 @@ export function openSimTimer({ parts, title, date = dayKey() }, onClose) {
   function paint() {
     root.className = `timer sim ${live.startedAt && !finished() ? (live.parts[idx()].kind === 'rox' ? 'rest' : 'work') : ''}`;
     root.innerHTML = !live.startedAt ? readyView() : finished() ? doneView() : runView();
+    localizeDom(root);
   }
 
   function tickUi() {
@@ -143,15 +145,15 @@ export function openSimTimer({ parts, title, date = dayKey() }, onClose) {
       buzz([200, 100, 200, 100, 400]);
       const total = Math.round(live.laps[live.laps.length - 1] / 1000);
       const d = total - cumTarget(live.parts.length);
-      say(`Finished. ${spokenTime(total)}. ${Math.abs(d) < 2 ? 'Right on plan.' : `${spokenTime(d)} ${d < 0 ? 'ahead of' : 'behind'} plan.`}`);
+      say(`${sv('Finished.')} ${spokenTime(total)}. ${Math.abs(d) < 2 ? sv('Right on plan.') : `${spokenTime(d)} ${sv(d < 0 ? 'ahead of plan.' : 'behind plan.')}`}`);
     } else {
       const p = live.parts[i];
       const done = live.parts[i - 1];
       beep(p.kind === 'rox' ? 523 : 1046, 0.25, 0.3);
       buzz([150]);
       const d = deltaAfter(i);
-      const status = done.kind !== 'rox' && i > 1 ? ` ${aheadText(d)}.` : '';
-      say(p.kind === 'rox' ? `Transition.${status}` : `${p.speak}. Target ${spokenTime(p.target)}.${status}`);
+      const status = done.kind !== 'rox' && i > 1 ? ` ${sv(aheadText(d))}.` : '';
+      say(p.kind === 'rox' ? `${sv('Transition.')}${status}` : `${sv(p.speak)}. ${sv('Target')} ${spokenTime(p.target)}.${status}`);
     }
     paint();
   }
@@ -179,23 +181,23 @@ export function openSimTimer({ parts, title, date = dayKey() }, onClose) {
         if (live.startedAt && !finished() && !closeArmed) { closeArmed = true; paint(); return; }
         return close({ saved: false, running: live.startedAt && !finished() });
       case 'voice':
-        if (toggleVoice()) say('Voice cues on');
+        if (toggleVoice()) say(sv('Voice cues on'));
         paint(); return;
       case 'start':
         live.startedAt = now();
         lastTap = now();
         persist();
         beep(880, 0.15); buzz([200]);
-        say(`Go. ${live.parts[0].speak}. Target ${spokenTime(live.parts[0].target)}.`);
+        say(`${sv('Go.')} ${sv(live.parts[0].speak)}. ${sv('Target')} ${spokenTime(live.parts[0].target)}.`);
         paint(); return;
       case 'lap': lap(); return;
       case 'undo':
         if (!live.laps.length) return;
         live.laps.pop();
-        persist(); say('Lap undone'); paint(); return;
+        persist(); say(sv('Lap undone')); paint(); return;
       case 'pause':
-        if (live.pausedAt) { live.pausedMs += now() - live.pausedAt; live.pausedAt = null; say('Resumed'); }
-        else { live.pausedAt = now(); say('Paused'); }
+        if (live.pausedAt) { live.pausedMs += now() - live.pausedAt; live.pausedAt = null; say(sv('Resumed')); }
+        else { live.pausedAt = now(); say(sv('Paused')); }
         persist(); paint(); return;
       case 'discard':
         if (!discardArmed) { discardArmed = true; paint(); return; }

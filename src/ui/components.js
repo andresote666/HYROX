@@ -121,7 +121,7 @@ export function sessionBody(s, dateKey, { interactive = true } = {}) {
             <${el} class="item ${isDone ? 'done' : ''} ${it.adapted ? 'adapted' : ''}" ${interactive ? `data-act="check" data-date="${dateKey}" data-key="${key}" aria-pressed="${isDone}"` : ''}>
               <span class="check">${icons.check}</span>
               <span>
-                <div class="item-name">${label ? `<span class="seq">${label}</span>` : ''}${esc(it.name)}</div>
+                <div class="item-name">${label ? `<span class="seq" data-i18n="no">${label}</span>` : ''}${esc(it.name)}</div>
                 ${it.detail ? `<div class="item-detail">${esc(it.detail)}</div>` : ''}
                 ${it.adapted && it.original ? `<div class="item-was">Instead of: ${esc(it.original)}</div>` : ''}
               </span>

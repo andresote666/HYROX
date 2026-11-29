@@ -14,6 +14,8 @@ import { renderFood } from './views/food.js';
 import { renderSheet, handleSheetAction } from './views/sheets.js';
 import { handleAction, autoGarmin } from './actions.js';
 import { syncNow, shouldAutoSync } from './logic/sync.js';
+import { localizeDom, translate, LANG } from './i18n.js';
+if (typeof document !== 'undefined') document.documentElement.lang = LANG;
 
 export const ui = {
   tab: store.ui.tab || 'today',
@@ -97,6 +99,7 @@ export function render({ keepScroll = true } = {}) {
     <main class="page ${changedTab ? 'animate' : 'static'}" id="main">${page()}</main>
     ${tabbar()}
     ${ui.sheet ? renderSheet(ui) : ''}`;
+  localizeDom(app);
   if (!changedTab) {
     app.querySelectorAll('.rise').forEach(el => el.classList.remove('rise'));
   }
@@ -120,7 +123,7 @@ export function toast(msg) {
   const t = document.createElement('div');
   t.className = 'toast';
   t.setAttribute('role', 'status');
-  t.textContent = msg;
+  t.textContent = translate(msg);
   document.body.appendChild(t);
   setTimeout(() => t.remove(), 2200);
 }

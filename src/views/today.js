@@ -77,7 +77,7 @@ function garminDone(day, key, kind) {
     const bits = [a.mins ? `${a.mins} min` : '', a.km ? `${a.km} km` : '', a.avgHr ? `avg ${a.avgHr} bpm` : '', a.maxHr ? `max ${a.maxHr}` : '', a.watts ? `${Math.round(a.watts)} W` : '', runSteps(a) ? `${runSteps(a)} spm` : ''].filter(Boolean).join(' · ');
     const cad = runSteps(a) ? cadenceInfo() : null;
     const cadNote = cad && runSteps(a) < cad.target[0] ? `<span class="chip amber">cadence ${runSteps(a)}: aim ${cad.target[0]}+ to ease the shins</span>` : '';
-    return `<div class="garmin-act"><div class="h3" style="font-size:13.5px">${esc(a.name || a.type)} <span class="faint" style="font-weight:500">· ${esc(a.type)}</span></div><div class="small">${bits}</div>${hit}${cadNote}</div>`;
+    return `<div class="garmin-act"><div class="h3" style="font-size:13.5px"><span data-i18n="no">${esc(a.name || a.type)}</span> <span class="faint" style="font-weight:500">· ${esc(a.type)}</span></div><div class="small">${bits}</div>${hit}${cadNote}</div>`;
   }).join('')}</div>`;
 }
 
@@ -192,7 +192,7 @@ function reviewCard(rv, ui) {
         <p class="body-2">${esc(rv.headline)}</p>
         <div class="grid-3" style="margin-top:12px">
           ${tile(`${rv.done}/${rv.planned}`, 'sessions done', rv.planned && rv.done / rv.planned >= 0.8 ? 'good' : '')}
-          ${tile(rv.load.n ? rv.load.sum.toLocaleString() : '–', rv.loadPct !== null ? `load · ${rv.loadPct >= 0 ? '+' : ''}${rv.loadPct}% vs week before` : rv.load.n ? 'training load' : 'load · rate your sessions')}
+          ${tile(rv.load.n ? rv.load.sum.toLocaleString('en-US') : '–', rv.loadPct !== null ? `load · ${rv.loadPct >= 0 ? '+' : ''}${rv.loadPct}% vs week before` : rv.load.n ? 'training load' : 'load · rate your sessions')}
           ${tile(sh.n ? `${sh.green || 0}/${sh.n}` : '–', 'green mornings', sh.red ? 'bad' : sh.amber >= 3 ? 'warn' : '')}
         </div>
         <ul class="reason-list" style="margin-top:12px">
@@ -213,7 +213,7 @@ function fuelCard(day, week) {
     <section class="card rise" style="--i:4" aria-label="Fuel">
       <div class="row between">
         <div><div class="eyebrow">Food · ${esc(f.label.toLowerCase())}${f.deficit ? ' · small deficit' : ' · maintenance'}</div>
-        <div class="h3" style="margin-top:2px">${f.kcal.toLocaleString()} kcal</div></div>
+        <div class="h3" style="margin-top:2px">${f.kcal.toLocaleString('en-US')} kcal</div></div>
         <button class="btn btn-ghost btn-sm" data-act="sheet" data-type="weight">${icons.scale} ${w.toFixed(1)} kg</button>
       </div>
       <div class="grid-3" style="margin-top:12px">
@@ -251,7 +251,7 @@ function foldedExtras(day, week, tip, ui) {
       ${fuelCard(day, week)}
       ${coachNote(tip)}`;
   }
-  return `<button class="more-toggle" data-act="toggle-more" aria-expanded="false">${icons.food}<span class="grow">Food today: <b>${f.kcal.toLocaleString()} kcal</b> · ${f.protein} g protein${f.learned?.delta ? ' · adjusted to your weight' : ''}</span><span class="chev">${icons.chevron}</span></button>`;
+  return `<button class="more-toggle" data-act="toggle-more" aria-expanded="false">${icons.food}<span class="grow">Food today: <b>${f.kcal.toLocaleString('en-US')} kcal</b> · ${f.protein} g protein${f.learned?.delta ? ' · adjusted to your weight' : ''}</span><span class="chev">${icons.chevron}</span></button>`;
 }
 
 function coachNote(tip) {
