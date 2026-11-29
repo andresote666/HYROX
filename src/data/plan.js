@@ -39,14 +39,21 @@ const it = (name, dose, detail = '', extra = {}) => ({ name, dose, detail, ...ex
 const run = (name, dose, detail, minutes, hard = false) => ({ name, dose, detail, mode: 'run', minutes, hard });
 const jump = (name, dose, detail) => ({ name, dose, detail, mode: 'jump' });
 const calf = (name, dose, detail) => ({ name, dose, detail, mode: 'calf' });
-/* Small hops for ankle stiffness and bone. Green days only: amber swaps them for
-   calf raises, red (or the return-to-run lock) for isometric holds. */
-const hop = (name, dose, detail) => ({
-  name, dose, detail, mode: 'jump', plyo: true,
-  alt: {
-    yellow: { name: 'Slow calf raises instead of hops', dose: '2×15', detail: 'Amber day: no hops. Two-leg calf raises, 2 s up, 2 s down.', mode: 'calf' },
-    red: { name: 'Isometric calf holds instead of hops', dose: '3×45 s', detail: 'No hops today. Standing calf-raise hold at mid-range, about 70% effort.', mode: 'calf' },
+/* Plyometrics. Each exercise has a no-impact stand-in that the app swaps in
+   automatically on amber mornings and on red mornings (or the return-to-run lock). */
+const NO_IMPACT = {
+  calf: {
+    yellow: { name: 'Slow calf raises instead', dose: '2×15', detail: 'Amber day: no jumping. Two-leg calf raises, 2 s up, 2 s down.', mode: 'calf' },
+    red: { name: 'Isometric calf holds instead', dose: '3×45 s', detail: 'No jumping today. Standing calf-raise hold at mid-range, about 70% effort.', mode: 'calf' },
   },
+  march: { name: 'A-march instead (no flight)', dose: '2×15 m', detail: 'The skip drill as a walk: knee up, foot strikes down under the hip. Coordination without impact.', mode: 'mobility' },
+  step: { name: 'Fast step-ups instead', dose: '2×6/leg', detail: 'Box at knee height: drive up fast, step down slowly. Power without a landing.', mode: 'mobility' },
+  lateral: { name: 'Lateral lunges instead', dose: '2×6/side', detail: 'Slow and deep, chest up. Side-to-side strength without impact.', mode: 'mobility' },
+  balance: { name: 'Single-leg balance instead', dose: '2×30 s/leg', detail: 'Eyes open, then eyes closed. Foot and ankle control without impact.', mode: 'mobility' },
+};
+const plyo = (name, dose, contacts, sets, detail, sub = 'balance') => ({
+  name, dose, detail, contacts, sets, mode: 'jump', plyo: true,
+  alt: sub === 'calf' ? NO_IMPACT.calf : { yellow: NO_IMPACT[sub], red: NO_IMPACT[sub] },
 });
 
 /* ── timers ── */
@@ -137,31 +144,50 @@ const BBJ = {
   13: { items: [jump('80 m BBJ for time', '80 m', 'Fresh retest. Only on a green day. Log it.', { bench: 'bbj80' })] },
 };
 
-/* Hops, twice a week (Wed + Sun), before lifting. Contacts per session.
-   Low volume over many weeks works best for stiffness (<250 contacts a week incl.
-   BBJ, Moran 2023); plyos + heavy strength beat either alone for running
-   economy (Llanos-Lagos 2024). Drop-jump tibial strain is no higher than running (Milgrom 2000), so small
-   hops are a safe step while runs are short. Two feet first, one leg from week 6. */
-const POGO = 'Two feet, on the spot, knees almost straight. Bounce off the balls of the feet, quiet landings. 60 s rest between sets.';
-const SL = 'One leg, small and quick on the spot, knee soft. 60 s rest. Stop if the shin hurts.';
-const LINE = 'Over a line, quick and light, two feet.';
-const PLYO = {
-  1: [hop('Pogo hops', '2×10 contacts', `${POGO} First week: tiny hops. Only if the 10 single-leg hops in the check-in were pain-free.`)],
-  2: [hop('Pogo hops', '3×10 contacts', POGO)],
-  3: [hop('Pogo hops', '3×12 contacts', POGO), hop('Line hops, forward-back', '2×10 contacts', LINE)],
-  4: [hop('Pogo hops', '2×10 contacts', `${POGO} Deload.`)],
-  5: [hop('Pogo hops', '3×15 contacts', POGO), hop('Line hops, side to side', '2×10 contacts', LINE)],
-  6: [hop('Pogo hops', '2×15 contacts', POGO), hop('Single-leg pogos', '2×16 contacts', `${SL} 8 per leg.`)],
-  7: [hop('Pogo hops', '2×15 contacts', POGO), hop('Single-leg pogos', '3×16 contacts', `${SL} 8 per leg.`)],
-  8: [hop('Pogo hops', '2×15 contacts', `${POGO} Deload.`)],
-  9: [hop('Pogo hops', '2×15 contacts', POGO), hop('Single-leg pogos', '3×20 contacts', `${SL} 10 per leg.`)],
-  10: [hop('Pogo hops', '2×15 contacts', POGO), hop('Single-leg pogos', '3×20 contacts', `${SL} 10 per leg.`)],
-  11: [hop('Pogo hops', '2×15 contacts', `${POGO} Sim week: crisp, not tired.`), hop('Single-leg pogos', '2×16 contacts', `${SL} 8 per leg.`)],
-  12: [hop('Pogo hops', '2×15 contacts', POGO), hop('Single-leg pogos', '2×20 contacts', `${SL} 10 per leg.`)],
-  13: [hop('Pogo hops', '2×15 contacts', POGO), hop('Single-leg pogos', '2×16 contacts', `${SL} 8 per leg.`)],
+/* Plyometrics, twice a week.
+   Wednesday (fresh, before squats) carries the main session and, from week 9, the
+   harder jumps. Sunday (after the long run) stays low-intensity: tired legs land
+   harder (Milgrom 2007).
+   Intensity rises with one leg vs two, horizontal speed/distance and drop height,
+   and with body mass. So the order is: two-leg in place, then skips and box jumps,
+   then sideways and single-leg, then bounding, hop-and-stick and low drop jumps.
+   Weekly contacts incl. burpee broad jumps stay under 250 (Moran 2023).
+   Runner trials used hops, bounds, jumps and drop jumps (Spurrs 2003: 3 km −2.7%;
+   Saunders 2006: running economy +4.1%). Drop jumps up to 52 cm strained the tibia
+   no more than running (Milgrom 2000). Multi-directional impacts go with a
+   stronger tibia (Nikander 2010, cross-sectional). */
+const PX = {
+  pogo: (sets, reps, note = '') => plyo('Pogo hops', `${sets}×${reps}`, sets * reps, sets, `Two feet, on the spot, knees almost straight. Bounce off the balls of the feet, quiet landings.${note}`, 'calf'),
+  askip: (sets, m) => plyo('A-skips', `${sets}×${m} m`, sets * m, sets, 'Skip with one knee driving to hip height, the foot strikes down under the hip, opposite arm swings. Running technique and foot stiffness at low impact.', 'march'),
+  box: (sets, reps) => plyo('Box jump, step down', `${sets}×${reps}`, sets * reps, sets, 'Jump onto a 40–50 cm box, land soft and quiet, stand tall, then STEP down (never jump down). Power with almost no landing impact.', 'step'),
+  line: (sets, reps, dir) => plyo(`Line hops, ${dir}`, `${sets}×${reps}`, sets * reps, sets, 'Two feet over a line, quick and light.', 'balance'),
+  slpogo: (sets, perLeg) => plyo('Single-leg pogos', `${sets}×${perLeg}/leg`, sets * perLeg * 2, sets * 1.5, 'One leg, small and quick on the spot, knee soft. Stop if the shin hurts.', 'balance'),
+  skater: (sets, perSide) => plyo('Skater bounds (sideways)', `${sets}×${perSide}/side`, sets * perSide * 2, sets, 'Bound sideways from one leg to the other, land on the outside leg and hold 1 s. Knee and ankle control from the side, and bone loading from a new direction.', 'lateral'),
+  bound: (sets, m) => plyo('Bounding', `${sets}×${m} m`, Math.round(sets * m / 2), sets, 'Exaggerated running strides for distance: knee drives up, push off long, land under the hip. 70–80% effort, about 10 contacts per 20 m. The most running-specific jump.', 'march'),
+  stick: (sets, perLeg) => plyo('Single-leg hop and stick', `${sets}×${perLeg}/leg`, sets * perLeg * 2, sets * 1.5, 'Hop forward about 1 m on one leg, land and freeze 2 s, knee over the toes. Landing control: the injury-prevention part.', 'balance'),
+  drop: (sets, reps) => plyo('Drop jump (30 cm box)', `${sets}×${reps}`, sets * reps, sets, 'Step off a 30 cm box, land on both feet and jump straight up at once, short ground contact.', 'step'),
 };
-const BALANCE = { name: 'Single-leg balance instead of hops', dose: '2×30 s/leg', detail: 'Eyes open, then eyes closed. Foot and ankle control without impact.', mode: 'mobility' };
-const hopsBlock = w => ({ title: 'Hops · 5 min', items: PLYO[w].map((h, i) => (i ? { ...h, alt: { yellow: BALANCE, red: BALANCE } } : h)) });
+const PLYO = {
+  1: { wed: [PX.pogo(2, 10, ' First week: tiny hops, only if the 10 single-leg hops in the check-in were pain-free.')], sun: [PX.askip(2, 10)] },
+  2: { wed: [PX.pogo(2, 10), PX.box(2, 5)], sun: [PX.askip(2, 15)] },
+  3: { wed: [PX.pogo(2, 12), PX.line(2, 10, 'forward-back'), PX.box(3, 5)], sun: [PX.pogo(2, 10), PX.askip(2, 15)] },
+  4: { wed: [PX.pogo(2, 10, ' Deload.')], sun: [PX.askip(2, 10)] },
+  5: { wed: [PX.pogo(2, 15), PX.line(2, 10, 'side to side'), PX.box(3, 5), PX.skater(2, 5)], sun: [PX.pogo(2, 10), PX.askip(2, 15)] },
+  6: { wed: [PX.pogo(2, 15), PX.slpogo(2, 8), PX.skater(2, 5)], sun: [PX.pogo(2, 10), PX.askip(2, 15)] },
+  7: { wed: [PX.slpogo(3, 8), PX.skater(2, 5), PX.box(3, 4)], sun: [PX.pogo(2, 15), PX.askip(2, 20)] },
+  8: { wed: [PX.pogo(2, 10, ' Deload.'), PX.box(2, 4), PX.skater(2, 4)], sun: [PX.askip(2, 10)] },
+  9: { wed: [PX.pogo(2, 10), PX.bound(3, 20), PX.stick(2, 4), PX.drop(2, 5)], sun: [PX.pogo(2, 15), PX.askip(2, 20)] },
+  10: { wed: [PX.pogo(2, 10), PX.bound(3, 20), PX.stick(2, 4), PX.drop(2, 5)], sun: [PX.pogo(2, 15), PX.askip(2, 20)] },
+  11: { wed: [PX.pogo(2, 10, ' Full simulation on Friday: crisp, not tired.'), PX.bound(2, 20), PX.drop(2, 4)], sun: [PX.pogo(2, 10), PX.askip(2, 15)] },
+  12: { wed: [PX.pogo(2, 10), PX.bound(2, 20), PX.stick(2, 4), PX.drop(2, 4)], sun: [PX.pogo(2, 12), PX.askip(2, 15)] },
+  13: { wed: [PX.pogo(2, 10), PX.bound(2, 20), PX.skater(2, 4), PX.drop(2, 4)], sun: [PX.pogo(2, 12), PX.askip(2, 15)] },
+};
+const PLYO_KEEP = [PX.pogo(2, 10), PX.askip(2, 10)]; // taper primers: keeps the spring, almost no fatigue
+const plyoMin = list => Math.round(1 + list.reduce((a, i) => a + i.sets, 0)); // ≈1 min a set incl. 45–60 s rest; single-leg sets alternate legs (×1.5)
+const plyoBlock = (list, day) => ({
+  title: `Plyometrics · ${plyoMin(list)} min`, items: list,
+  note: day === 'sun' ? 'Low-intensity jumps only after the run: tired legs land harder.' : 'Fresh and crisp: 45–60 s between sets, stop a set as soon as landings get loud.',
+});
 
 /* ── lifting rules ──────────────────────────────────────────────
    Heavy sets: RPE 7–8 (2–3 reps left); when every set feels RPE 7 or easier,
@@ -254,17 +280,17 @@ function lowerA(w) {
   const n = musc(w);
   const test = w === 3 || w === 7;
   const nord = w <= 2 ? '2×4' : isDeload(w) || w >= 13 ? '2×5' : w >= 9 ? '3×6' : '3×5';
-  const mins = 10 + 5 + 3 + heavySets(w, sq) * 3 + sets(w, 3) * 3 + sets(w, 4) * 4 + sets(w, 3) * 2.5 + WB_MIN[w] + n * 2;
+  const mins = 8 + plyoMin(PLYO[w].wed) + 3 + heavySets(w, sq) * 3 + sets(w, 3) * 3 + sets(w, 4) * 4 + sets(w, 3) * 2.5 + WB_MIN[w] + n * 3;
   return {
     kind: 'strength', title: `Lower A · squat, sleds, calves${isDeload(w) ? ' · deload' : ''}`, duration: dur(mins), intensity: 'Moderate',
     tags: ['Legs', 'Sleds', 'Calves', 'Wall balls'],
     purpose: 'Heavy squats and both sleds for the stations, Nordics for the hamstrings, <b>soleus and calf capacity to protect the shins</b>, then the wall-ball block. Heavy strength 2×/week improves running economy 2–8% (Blagrove 2018) and cuts sports injuries (Lauersen 2014).',
     blocks: [
-      { title: 'Warm-up · 10 min', items: [
-        it('Bike easy + ankle/hip mobility', '8 min', 'Knee-to-wall ankle rocks, 90/90 hips, glute bridges'),
+      { title: 'Warm-up · 8 min', items: [
+        it('Bike easy + ankle/hip mobility', '6 min', 'Knee-to-wall ankle rocks, 90/90 hips, glute bridges. The jumps finish the warm-up.'),
         it('Heel-raise test (weekly)', 'each leg', 'Single leg to fatigue on a step, 1 rep every 2 s. Log left and right in Progress.', { bench: 'calfL', mode: 'calf' }),
       ] },
-      hopsBlock(w),
+      plyoBlock(PLYO[w].wed, 'wed'),
       { title: 'Heavy · legs and sleds', lift: 'lower', items: [
         it('Back squat', heavyDose(w, sq), `${RPE(w)} 2–3 warm-up sets first. Full depth: wall balls need hips below knees. Rest 2–3 min.`, { load: 'log kg', bench: 'sq1rm' }),
         it('Bulgarian split squat', `${sets(w, 3)}×8/leg`, '1–2 reps short of failure. Lunge durability for long femurs.', { load: '2×16–24 kg' }),
@@ -276,9 +302,10 @@ function lowerA(w) {
         calf('Seated soleus raise (bent knee)', `${sets(w, 3)}×15–20`, 'Alternate with the Nordics. Slow 2-1-2 tempo. Add load 5–10% a week if shins stay green.'),
       ] },
       { title: 'Wall-ball block', items: wb.items },
-      { title: 'Calves & shins · superset', lift: 'lower', groups: [2], items: [
+      { title: 'Calves, shins & core · tri-set', lift: 'lower', groups: [3], items: [
         calf('Standing calf raise, loaded', `${n}×10–15`, CALF_STAND),
-        it('Tibialis raises', '2×20', 'Alternate with the calf raises. Back against a wall, heels down, toes up.', { mode: 'calf' }),
+        it('Tibialis raises', '2×20', 'Back against a wall, heels down, toes up.', { mode: 'calf' }),
+        it('Half-kneeling Pallof press', `${n}×10/side`, 'Cable or band at chest height, inside knee down. Press out, hold 2 s, don\'t let it turn you. Anti-rotation: the trunk job in sled pulls and every running stride.', { load: 'cable or band' }),
       ] },
     ],
     timers: wb.timer ? [wb.timer] : [],
@@ -289,16 +316,18 @@ function lowerA(w) {
    The one compromise of this layout: Friday's HYROX session comes 24 h after the
    threshold row (autonomic recovery takes 24–48 h after threshold work, Stanley
    2013). So the row stays at RPE 7 and carbs go in straight after (Díaz-Lara 2024). */
-const upperBMin = w => 2 + musc(w) * 6.5;
+const upperBMin = w => 2 + musc(w) * 8;
 const upperBOpt = w => musc(w) * 3;
 function upperB(w) {
   const m = musc(w);
   return [
-    { title: 'Upper B · press & pull', lift: 'upper', groups: [2, 2], items: [
+    { title: 'Upper B · press, pull & core', lift: 'upper', groups: [3, 3], items: [
       it('Overhead press (barbell, or seated DB)', `${m}×6–10`, '1–2 reps short of failure. Alternate with the pulldowns, 90 s rest.', { load: 'log kg' }),
       it('Lat pulldown (or pull-ups)', `${m}×8–12`, '1–2 reps short of failure. Lats for the sled pull and the row.', { load: 'log kg' }),
+      it('Ab wheel rollout', `${m}×8–12`, 'From the knees. Roll out only as far as you can keep ribs down and no low-back sag. Anti-extension: what keeps your trunk rigid on the sled push and under the wall ball. Too hard? Body saw or plank walk-outs.'),
       it('Incline DB press', `${m}×8–12`, '1–2 reps short of failure. Alternate with the face pulls.', { load: 'log kg' }),
       it('Face pulls', `${m}×15`, 'Rear delts and shoulder health for wall balls.', { load: 'light' }),
+      it('Landmine rotation', `${m}×6/side`, 'Bar end at chest height, arms long. Swing it from hip to hip by pivoting the feet and hips together: ribs and pelvis move as one, no low-back twist. 2 s each way. No landmine? Barbell end in a corner on a towel, or a cable woodchop.', { load: 'light' }),
     ] },
     { title: 'Dips & curls · superset', lift: 'upper', optional: true, groups: [2], items: [
       it('Dips (or close-grip push-ups)', `${m}×8–12`, 'Chest and triceps. Add weight once 12 is easy.'),
@@ -335,8 +364,8 @@ function longRunLowerB(w) {
   const simWeek = w === 11; // two days after the full simulation: lighter legs
   const dlSets = simWeek ? 3 : heavySets(w, dl);
   const tri = simWeek ? 2 : musc(w);
-  const mins = r[2] + 5 + 3 + dlSets * 3 + BBJ_MIN[w] + tri * 4;
-  const opt = 3; // dead hangs
+  const mins = r[2] + plyoMin(PLYO[w].sun) + 3 + dlSets * 3 + BBJ_MIN[w] + tri * 4 + 2 + tri * 1.5;
+  const opt = 0;
   return {
     kind: 'strength', title: `${w <= 3 || w === 11 ? 'Run' : 'Long run'} + Lower B · deadlift, burpees${isDeload(w) ? ' · deload' : ''}`, duration: dur(mins, opt), intensity: 'Moderate',
     tags: ['Run', 'Legs', 'BBJ', 'Hamstrings'],
@@ -345,7 +374,7 @@ function longRunLowerB(w) {
       { title: w <= 3 || w === 11 ? 'Easy run' : 'Long run · outdoors OK', items: [run(r[0], r[1], w <= 3
         ? 'Treadmill 1% or flat soft surface. Quick steps. Stop if pain >3/10.'
         : `Your longest run of the week. Outside is fine: even, flat-ish route, easy pace (HR ≤150, full sentences). Easy pace matters most: shinbone strain rises with speed. Cadence +5%. Never more than 10% longer than your longest run in the last 30 days (the app checks your Garmin runs).${w >= 9 ? ' Buenos Aires summer: go early and drink after.' : ''}`, r[2])] },
-      hopsBlock(w),
+      plyoBlock(PLYO[w].sun, 'sun'),
       { title: 'Heavy · hinge', lift: 'lower', items: [
         it('Trap-bar deadlift (or RDL)', `${dlSets}×${dl[1]}`, `${simWeek ? 'RPE 7 this week. ' : ''}${RPE(w)} Hips back, lats tight, 2 warm-up sets first.`, { load: 'log kg', bench: 'dl1rm' }),
       ] },
@@ -355,7 +384,7 @@ function longRunLowerB(w) {
         it('Lying or seated leg curl', `${tri}×10–15`, '1–2 reps short of failure. Then the calf raise, then 60 s rest.', { load: 'log kg' }),
         calf('Standing calf raise, loaded', `${tri}×10–15`, CALF_STAND),
       ] },
-      { title: 'Grip', optional: true, items: [it('Dead hang', '2×max', 'Grip endurance for the sled pull')] },
+      { title: 'Core · carry', lift: 'core', items: [it('Suitcase carry', `${tri}×30 m/side`, 'One heavy DB in one hand, walk tall without leaning: the other side of your trunk does the work (anti-side-bend). Doubles as grip for the sled pull and farmers carry.', { load: '32–40 kg' })] },
     ],
     timers: b.timer ? [b.timer] : [],
   };
@@ -378,9 +407,10 @@ function easyBikeCore(w) {
         it('Zone 2 ride', `${mins - 5} min`, 'HR {z2}. Nasal breathing possible. Light knob, smooth ~90 rpm (15 right-foot turns per 10 s).', { mode: 'bike', only: 'watts' }),
         it('Zone 2 ride', `${mins} min`, 'HR {z2}. Nasal breathing possible. Light knob, smooth ~90 rpm (15 right-foot turns per 10 s).', { mode: 'bike', only: 'noWatts' }),
       ] },
-      { title: 'Core, carries & feet · 20 min', lift: 'core', groups: [2, 1, 1, 1, 1], items: [
-        it('Ab wheel rollout (or dead bug)', `${n}×8–12`, 'Ribs down, no low-back sag. Alternate with the Pallof press.'),
-        it('Pallof press', `${n}×10/side`, 'Anti-rotation: the trunk job in sled pulls and farmers carries.', { load: 'cable or band' }),
+      { title: 'Core, carries & feet · 20 min', lift: 'core', groups: [2, 1, 1, 1, 1, 1], items: [
+        it('Dead bug', `${n}×8/side`, 'Low back pressed down, opposite arm and leg out slowly, breathe out fully. Alternate with the side plank.'),
+        it('Side plank', `${n}×30–40 s/side`, 'Straight line ear-hip-ankle, top hip up.', { mode: 'mobility' }),
+        it('Hanging knee raise', `${n}×8–12`, 'Knees to hip height or higher, no swinging. Hip flexors for the knee drive in running and lunges.'),
         it('Farmers carry, heavy', `${n}×50 m`, 'Grip and trunk. Short quick steps, heavier than race weight.', { load: '2×32 kg' }),
         it('Copenhagen plank', '2×20–30 s/side', 'Adductors for lunges and sleds.', { mode: 'mobility' }),
         calf('Single-leg calf raise, loaded', `${n}×12–15/leg`, 'Straight knee, on a step, DB in the same-side hand. Full stretch at the bottom, 2 s up, 2 s down.'),
@@ -438,12 +468,13 @@ const WEEK0 = [
    Strength is kept with heavy loads and few sets: one session a week held cyclists'
    strength and muscle for 13 weeks (Rønnestad 2010); intensity is what keeps it
    (Spiering 2021). Endurance volume drops 40–60% with intensity kept (Bosquet 2007). */
-const upperKeep = (title = 'Upper · keep it (2 sets, same weights)') => ({ title, lift: 'upper', groups: [2, 1, 1, 1], items: [
+const upperKeep = (title = 'Upper · keep it (2 sets, same weights)') => ({ title, lift: 'upper', groups: [2, 1, 1, 1, 1], items: [
   it('Bench press', '2×4', 'Same weight as week 13, RPE 7. Paired with the pull-ups.', { load: 'log kg' }),
   it('Weighted pull-up', '2×4', 'Same weight as week 13, RPE 7.', { load: 'log kg' }),
   it('Seated cable row', '2×10', '2 reps short of failure.'),
   it('DB lateral raise', '2×15', ''),
   it('EZ-bar curl + rope pushdown', '2×12 each', 'Superset, 2 reps short of failure.'),
+  it('Ab wheel + Pallof press', '2×8 + 2×10/side', 'Light, crisp: keeps the trunk switched on.'),
 ] });
 const lowerKeep = [
   it('Back squat', '2×3', 'Same weight as week 13, RPE 7. Crisp, not grinding.', { load: 'log kg' }),
@@ -455,7 +486,7 @@ const lightA = { kind: 'strength', title: 'Lower A · 2 sets, keep the load', du
 const WEEK14 = [
   { kind: 'z2', optionalDay: true, title: 'Optional · Row Zone 2 + prehab', duration: '45 min', intensity: 'Easy', tags: ['Optional day', 'RowErg'], purpose: '<b>Optional.</b> Easy volume, or rest.', blocks: [{ title: 'Row', items: [it('Zone 2 row', '30 min', '', { mode: 'row' })] }, { title: 'Prehab', items: [calf('Straight-knee calf raise', '2×12', ''), it('Copenhagen plank', '2×20 s/side', '', { mode: 'mobility' })] }], timers: [] },
   { kind: 'vo2', title: 'Bike 4×3 + easy run + Upper', duration: '60–70 min', intensity: 'Hard', tags: ['Bike', 'Upper body'], purpose: 'Short, sharp, done. Keeps the engine switched on before Santiago, then upper body at the same weights with half the sets.', blocks: [{ title: 'Warm-up · 10 min', items: [it('Easy spin, build to moderate', '10 min', '', { mode: 'bike' })] }, { title: 'Main', items: [it('4 × 3 min', '4×3', '{vo2w}', { mode: 'bike' })] }, { title: 'Run', items: [run('Easy run off the bike', '10 min', 'Easy', 10)] }, upperKeep()], timers: [T.bike44(4, 180)] },
-  { ...lightA, title: 'Lower · keep it (2 sets)', duration: '50–60 min', purpose: 'Last loading before Santiago (3 days out): same weights, very few reps.', blocks: [{ title: 'Strength', lift: 'lower', items: [...lowerKeep, it('Trap-bar deadlift', '2×3', 'Same weight as week 13, RPE 7', { load: 'log kg' }), it('Sled pull', '2×12.5 m', '', { load: '103 kg' })] }, { title: 'Wall balls', items: [it('Wall balls at race rhythm', '3×20', '10 breaths between', { load: '6 kg' })] }] },
+  { ...lightA, title: 'Lower · keep it (2 sets)', duration: '55–65 min', purpose: 'Last loading before Santiago (3 days out): same weights, very few reps, a few low jumps to keep the spring.', blocks: [plyoBlock(PLYO_KEEP, 'wed'), { title: 'Strength', lift: 'lower', items: [...lowerKeep, it('Trap-bar deadlift', '2×3', 'Same weight as week 13, RPE 7', { load: 'log kg' }), it('Sled pull', '2×12.5 m', '', { load: '103 kg' })] }, { title: 'Wall balls', items: [it('Wall balls at race rhythm', '3×20', '10 breaths between', { load: '6 kg' })] }] },
   { kind: 'run', title: 'Easy run + strides + BBJ rhythm', duration: '35 min', intensity: 'Easy', tags: ['Run', 'BBJ'], purpose: 'Two days before Santiago: loosen up, keep the burpee rhythm. No lifting.', blocks: [{ title: 'Run', items: [run('Easy run + 4 strides', '20 min', 'Relaxed', 20)] }, { title: 'BBJ', items: [jump('2 × 20 m BBJ', '40 m', 'Race rhythm only')] }], timers: [] },
   { kind: 'recovery', title: 'Travel · shake-out', duration: '20 min', intensity: 'Easy', tags: [], purpose: 'Legs fresh. Carbs up (6–8 g/kg). Learn the venue map.', blocks: [{ title: 'Shake-out', items: [it('Easy spin or walk', '20 min', '+ 3 × 10 s pick-ups', { mode: 'bike' })] }], timers: [] },
   { kind: 'race', title: 'HYROX Santiago · dress rehearsal', duration: '~1:30', intensity: 'Race', tags: ['🇨🇱 Santiago'], purpose: 'Race at <b>about 95%</b>: execute the Buenos Aires pacing plan, fuelling and Roxzone habits exactly. Do not empty the tank on wall balls; you need to be fresh again in 14 days.', blocks: [{ title: 'Race', items: [it('Warm-up', '20–25 min', 'Race-day protocol (Race tab)'), it('Run your BA plan at ~95%', '1:30–1:32', 'Splits from the Race tab. Gels at Run 5 and Run 7.'), it('Log your splits', 'after', 'Update targets for Buenos Aires based on what you learn.')] }], timers: [],
@@ -467,7 +498,7 @@ const WEEK14 = [
 const WEEK15 = [
   { kind: 'recovery', title: 'Recovery spin + mobility', duration: '40 min', intensity: 'Easy', tags: ['Bike'], purpose: 'Two days after Santiago: flush the legs.', blocks: [{ title: 'Recovery', items: [it('Easy spin', '30 min', 'HR <135', { mode: 'bike' }), it('Mobility', '10 min', '', { mode: 'mobility' })] }], timers: [] },
   { kind: 'vo2', title: 'Bike 4×3 + easy run', duration: '45 min', intensity: 'Hard', tags: ['Bike'], purpose: 'Intensity stays, volume drops (Bosquet 2007 meta-analysis).', blocks: [{ title: 'Warm-up · 10 min', items: [it('Easy spin, build to moderate', '10 min', '', { mode: 'bike' })] }, { title: 'Main', items: [it('4 × 3 min', '4×3', '{vo2w}', { mode: 'bike' })] }, { title: 'Run', items: [run('Easy run off the bike', '10 min', '', 10)] }], timers: [T.bike44(4, 180)] },
-  { ...lightA, title: 'Strength taper · legs + upper', duration: '55–65 min', purpose: 'Last lifting day before Buenos Aires (10 days out): same weights, 2 sets. Strength holds for weeks on this.', blocks: [{ title: 'Legs', lift: 'lower', items: lowerKeep }, { title: 'Wall balls', items: [it('Wall balls', '2×20', 'Race rhythm', { load: '6 kg' })] }, upperKeep('Upper · 2 sets, same weights')] },
+  { ...lightA, title: 'Strength taper · legs + upper', duration: '60–70 min', purpose: 'Last lifting day before Buenos Aires (10 days out): same weights, 2 sets, a few low jumps. Strength holds for weeks on this.', blocks: [plyoBlock(PLYO_KEEP, 'wed'), { title: 'Legs', lift: 'lower', items: lowerKeep }, { title: 'Wall balls', items: [it('Wall balls', '2×20', 'Race rhythm', { load: '6 kg' })] }, upperKeep('Upper · 2 sets, same weights')] },
   { kind: 'z2', title: 'Row Zone 2 + prehab', duration: '40 min', intensity: 'Easy', tags: ['RowErg'], purpose: 'Easy.', blocks: [{ title: 'Row', items: [it('Zone 2 row', '25 min', '', { mode: 'row' })] }, { title: 'Prehab', items: [calf('Calf raises', '2×12', '')] }], timers: [] },
   { kind: 'sim', title: 'Race-pace touches', duration: '50 min', intensity: 'Moderate', tags: ['Race-specific'], purpose: 'Last session with any intensity, 7 days out.', blocks: [{ title: '4 rounds, 2 min rest', items: [legRun('a', 'Race pace 5:30'), it('Short station', '1 min', 'Sled push 12.5 m / pull 12.5 m / 20 WB / 10 BBJ (rotate)', { mode: 'station' })] }], timers: [] },
   REST(),
@@ -583,7 +614,8 @@ export function weekStats(w) {
         else if (/(\d+)×(\d+)/.test(i.dose)) { const [, r, mm] = i.dose.match(/(\d+)×(\d+)/); engineMin += Number(r) * Number(mm) * (i.dose.includes('13') ? 0.5 : 1); }
         else if (/1,000 m|2k/.test(i.dose)) engineMin += 5;
       }
-      if (i.mode === 'jump') {
+      if (i.mode === 'jump' && i.contacts) jumps += i.contacts;
+      else if (i.mode === 'jump') {
         const c = String(i.dose).match(/^(\d+)×(\d+) contacts/);
         const m = String(i.dose).match(/(\d+)\s*(jumps|m)\b/);
         if (c) jumps += Number(c[1]) * Number(c[2]);

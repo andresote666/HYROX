@@ -62,11 +62,13 @@ function blockTone(b) {
 function blockLabel(b) {
   const parts = b.title.split(' · ');
   const last = parts.length > 1 ? parts[parts.length - 1] : '';
-  const tagWord = /^(superset|tri-set|\d+(–\d+)? min|deload)$/i.test(last) ? last : '';
+  const tagWord = /^(superset|tri-set|circuit|\d+(–\d+)? min|deload)$/i.test(last) ? last : '';
   const name = tagWord ? parts.slice(0, -1).join(' · ') : b.title;
   const groups = b.groups || [];
   const derived = !tagWord && groups.some(n => n > 1)
-    ? (groups.some(n => n === 3) ? 'tri-set' : groups.filter(n => n === 2).length > 1 ? 'supersets' : 'superset') : '';
+    ? (groups.some(n => n >= 4) ? 'circuit'
+      : groups.filter(n => n === 3).length > 1 ? 'tri-sets' : groups.some(n => n === 3) ? 'tri-set'
+        : groups.filter(n => n === 2).length > 1 ? 'supersets' : 'superset') : '';
   return { name, tag: tagWord || derived };
 }
 
@@ -107,7 +109,8 @@ export function sessionBody(s, dateKey, { interactive = true } = {}) {
           <span class="sblock-name">${esc(name)}</span>
           <span class="sblock-tags">${tag ? `<span class="sblock-tag">${esc(tag)}</span>` : ''}${b.optional ? '<span class="sblock-tag opt">Optional</span>' : ''}</span>
         </header>
-        ${grouped ? '<div class="sblock-hint">Same number = alternate them (1 → 2 → 1…), rest after each round.</div>' : ''}
+        ${grouped ? '<div class="sblock-hint">Same letter = one round: do 1 → 2 (→ 3) back to back, rest, repeat.</div>' : ''}
+        ${b.note ? `<div class="sblock-hint">${esc(b.note)}</div>` : ''}
         <div class="sitems">
           ${b.items.map((it, ii) => {
             const key = itemKey(bi, ii);

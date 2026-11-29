@@ -123,14 +123,63 @@ Weeks 1–2 start lower (7–10) so soreness doesn't spoil the first runs. Deloa
 - **Known spike [ANALYSIS]:** the full simulation in week 11 runs 8 × 1 km, about 8 km against a long run of about 28 min (≈4.5 km). It is the one deliberate spike before the races. Its amber rule (legs 2, 4 and 6 on the bike) stays, and having done 8 km in week 11 means Santiago in week 14 is not a spike.
 - **Next block (after Buenos Aires):** with settled shins and consecutive-day running tolerated, a Sunday long run can return.
 
-## 6. Plyometrics (from the first pass, now Wed + Sun)
-- Small hops before lifting, green days only. Two-foot pogos first, single-leg pogos from week 6. At most 240 contacts a week including burpee broad jumps.
-- Plyometric training gives a small gain in leg stiffness. Under 250 jumps a week for more than 7 weeks worked best [EVIDENCE, Moran 2023].
-- Combined with heavy strength, plyometrics improve running economy more than either method alone [EVIDENCE, Llanos-Lagos 2024].
-- Bone responds to quick, varied impacts in small doses [EVIDENCE, Warden review]. Drop jumps did not strain the shinbone more than running [EVIDENCE, Milgrom 2000].
-- No trial shows hops prevent shin bone injuries. That use is **[ANALYSIS]**.
-- Amber mornings swap hops for calf raises and balance; red mornings or the return-to-run lock swap them for calf holds.
-- Nordic curls (now Wednesday) cut hamstring injuries by up to ~51% [EVIDENCE, van Dyk 2019].
+## 6. Plyometrics (rebuilt 29 Nov: full menu, not just hops)
+
+**What the runner studies used:** hopping, bounding, jumping and depth jumps.
+- 6 weeks improved 3 km time 2.7% and running economy at every speed, with stiffer lower-leg muscles and tendons, while VO₂max was unchanged [EVIDENCE, Spurrs 2003, n=17].
+- 9 weeks in highly trained runners improved running economy 4.1% at 18 km/h [EVIDENCE, Saunders 2006, n=15].
+- Low volumes (<250 contacts a week) for 7+ weeks gave the best stiffness gains [EVIDENCE, Moran 2023].
+- Combined with heavy strength, plyometrics beat either alone for running economy [EVIDENCE, Llanos-Lagos 2024].
+
+**Intensity order:**
+- Intensity rises with one leg vs two, horizontal speed and distance, drop height and body mass [COACH/biomechanics: Ebben, Jensen & Ebben]. At 97 kg, every jump is a harder jump.
+- Coaching guidance: beginners about 40–80 contacts a session; skips and ankle hops first; bounding and hurdle hops later [COACH].
+
+**Shins and bone:**
+- Drop jumps up to 52 cm did not strain the tibia more than running; running had higher strain rates [EVIDENCE, Milgrom 2000, in vivo, n=6].
+- Athletes in impact and multi-directional sports have thicker tibial cortex, about 20–30% stronger in the multi-directional groups [EVIDENCE, Nikander 2010, cross-sectional].
+- No trial shows any of this prevents shin bone injuries. That use is **[ANALYSIS]**.
+
+**Injury prevention:** multi-component neuromuscular programmes reduced lower-limb injuries [EVIDENCE, Hübscher 2010, RR 0.61]. The components were strength, balance, jumps, agility and core, so jumps were not isolated. The suggested dose is ≥10 min a session, more than once a week, for ≥3 months.
+
+**The menu:**
+
+| Weeks | Wednesday (fresh, before squats) | Sunday (after the long run: low only) |
+|---|---|---|
+| 1–4 | Pogo hops, box jump (step down), line hops | A-skips, pogo hops |
+| 5–8 | + lateral line hops, skater bounds (stick), single-leg pogos | Pogo hops + A-skips |
+| 9–13 | Pogo primer, bounding, single-leg hop-and-stick, drop jump 30 cm (+ skater in week 13) | Pogo hops + A-skips |
+| 14–15 | Pogo + A-skip primers before the last lifting days | — |
+
+**Totals:**
+- Contacts per week, burpee broad jumps included: 50 → 100 → 157 → 40 (deload) → 195 → 182 → 210 → 96 (deload) → 206 → 186 → 178 → 178 → 158. All checked by script, all under 250.
+- Per session: 20–85 contacts, 3–11 minutes.
+
+**Safety:**
+- Every exercise has its own no-impact stand-in on amber or red mornings and under the return-to-run lock: calf raises or holds, A-march, fast step-ups, lateral lunges, balance.
+- Week 1 hops only if the 10 single-leg hops in the check-in were pain-free.
+- Stop a set when landings get loud.
+
+## 6b. Core (added 29 Nov)
+
+**The evidence, honestly:**
+- No meta-analysis isolates core training for runners. One small RCT found a faster 5000 m after 6 weeks of core training, with no change in ground reaction forces or leg stability [EVIDENCE, Sato & Mokha 2009, n=28].
+- Multi-component programmes including core reduce lower-limb injuries [EVIDENCE, Hübscher 2010].
+- Single-arm and asymmetric loads activate the trunk stabilisers more than two-sided ones [EVIDENCE, Behm 2005].
+- There is no peer-reviewed EMG data on landmine exercises yet [COACH].
+- HYROX needs the trunk to stay rigid under load in sleds, carries, sandbag lunges and wall balls [ANALYSIS], so the choice covers the three jobs the trunk does: resisting arching, twisting and side-bending.
+
+| Day | Exercise | Job |
+|---|---|---|
+| Wed | Half-kneeling Pallof press, 3×10/side (in the calf tri-set) | anti-rotation |
+| Thu | Ab wheel rollout, 3×8–12 (in the press/pull tri-set) | anti-extension |
+| Thu | Landmine rotation, 3×6/side (in the incline/face-pull tri-set) | controlled rotation from the hips |
+| Sun | Suitcase carry, 3×30 m/side | anti-lateral flexion + grip |
+| Mon (optional) | Dead bug, side plank, hanging knee raise, heavy farmers carry, Copenhagen plank | endurance, hip flexors, carries, adductors |
+
+- **Volume:** 8–12 hard core sets a week on key days alone, plus the trunk demand of squats, deadlifts, sleds and carries.
+- **No extra time:** the core work sits in rest periods of existing supersets, adding about 3–5 minutes a day.
+- **Taper:** weeks 14–15 keep a light ab wheel + Pallof pair.
 
 ## 7. Time budget (estimated from the actual sets)
 
@@ -184,4 +233,10 @@ Creatine monohydrate (3–5 g/day) is the best-supported supplement for adding s
 - Warden et al. 2016, graded return-to-run (adapted table): https://blogs.bmj.com/bjsm/files/2019/05/Table-D-Graded-Return-to-Run-Program-for-Bone-Stress-Injury-adapted-from-Warden-et-al-2016.pdf
 - Milgrom et al. 2007, J Biomech 40:845–850, muscle fatigue and in vivo tibial strain (findings as summarised in: https://pmc.ncbi.nlm.nih.gov/articles/PMC11235695)
 - Tibial strains are sensitive to speed, but not grade (2023 preprint): https://arxiv.org/html/2305.04139v5
+- Spurrs, Murphy & Watsford 2003, EJAP, plyometrics and 3 km performance: https://pubmed.ncbi.nlm.nih.gov/12627298/
+- Saunders et al. 2006, JSCR, plyometrics and running economy: https://pubmed.ncbi.nlm.nih.gov/17149987/
+- Nikander et al. 2010, Osteoporos Int, impact loading and tibia geometry: https://dx.doi.org/10.1007/s00198-008-0785-x
+- Hübscher et al. 2010, MSSE, neuromuscular training for injury prevention: https://pubmed.ncbi.nlm.nih.gov/19952811/
+- Sato & Mokha 2009, JSCR, core training and 5000 m: https://pubmed.ncbi.nlm.nih.gov/19077735/
+- Behm et al. 2005, JSCR, trunk activation with unilateral exercises: https://pubmed.ncbi.nlm.nih.gov/15705034/
 - Kreider et al. 2017, JISSN, creatine position stand: https://jissn.biomedcentral.com/articles/10.1186/s12970-017-0173-z
